@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GDS-30 | Avaliação Geriátrica</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f0f2f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 100%;
+            max-width: 800px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block !important; }
+
+        .disclaimer {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            border-left: 5px solid #ffeeba;
+            margin: 20px 0;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-text { flex: 1; padding-right: 20px; }
+
+        .options { display: flex; gap: 10px; }
+        
+        .radio-btn { display: none; }
+
+        .label-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        input[value="sim"]:checked + .label-btn { background: #27ae60; border-color: #27ae60; color: white; }
+        input[value="nao"]:checked + .label-btn { background: #e74c3c; border-color: #e74c3c; color: white; }
+
+        .btn-primary {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        #result-box {
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            .card { box-shadow: none; border: none; }
+            #result-box { border: 2px solid #000; background: white !important; color: black !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    
+    <div id="screen-home" class="screen active">
+        <h1 style="text-align: center;">Escala Geriátrica de Depressão (GDS-30)</h1>
+        
+        <div class="disclaimer">
+            <strong>AVISO IMPORTANTE:</strong> Esta é uma versão inicial de triagem digital. Este teste não substitui, em hipótese alguma, o diagnóstico clínico realizado por médicos ou psicólogos. Se você ou alguém próximo estiver passando por um momento difícil, procure ajuda profissional.
+        </div>
+
+        <p>A GDS-30 é um instrumento validado para identificar sintomas depressivos em idosos. Responda as perguntas baseando-se em como se sentiu na <strong>última semana</strong>.</p>
+
+        <button id="btn-start" class="btn-primary">Iniciar Avaliação</button>
+    </div>
+
+    <div id="screen-test" class="screen">
+        <h2>Questionário</h2>
+        <form id="gds-form">
+            <div id="questions-container"></div>
+            <button type="submit" class="btn-primary">Finalizar e Calcular</button>
+        </form>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h2>Resultado da Avaliação</h2>
+        <div id="result-box">
+            <h1 id="score-val">0</h1>
+            <h3 id="score-status">Status</h3>
+            <p id="score-desc"></p>
+            <div class="disclaimer" style="text-align: left;">
+                Este resultado é meramente indicativo. Recomendamos fortemente a consulta com um especialista para interpretação adequada dos dados.
+            </div>
+            <p><small>Avaliação realizada em: <span id="report-date"></span></small></p>
+        </div>
+
+        <div class="no-print">
+            <button onclick="window.print()" class="btn-primary">Imprimir ou Salvar PDF</button>
+            <button onclick="location.reload()" class="btn-primary" style="background:#7f8c8d">Reiniciar</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const questions = [
+        "Está satisfeito com a sua vida?", "Abandonou muitas atividades de seu interesse?", "Sente que a sua vida é vazia?", "Sente tédio na sua vida?", "Vê o futuro com optimismo?", "Sente-se perturbado por pensamentos que não lhe saem da cabeça?", "Está, geralmente, de bom humor?", "Tem medo que alguma coisa de mau lhe possa acontecer?", "Sente-se feliz a maior parte do tempo?", "Sente-se indefeso com frequência?", "Sente-se irrequieto?", "Você prefere ficar em casa em vez de sair?", "Preocupa-se, frequentemente com o futuro?", "Considera que tem uma memória pior do que a maioria?", "Acha que é maravilhoso estar vivo neste momento?", "Sente-se desanimado e deprimido com frequência?", "Sente que não tem valor no estado em que se encontra?", "Preocupa-se muito com o Passado?", "Acha a vida excitante?", "É difícil para si iniciar novos projetos?", "Sente-se cheio de energia?", "Sente que não há esperança para a sua situação?", "Acha que a maioria das pessoas está melhor que você?", "Altera-se com pequenas coisas?", "Tem vontade de chorar frequentemente?", "Tem dificuldades em concentrar-se?", "Gosta de se levantar de manhã?", "Prefere evitar encontros sociais?", "Toma decisões como antigamente?", "A sua mente está tão clara como antigamente?"
+    ];
+
+    const reverseItems = [1, 5, 7, 9, 15, 19, 21, 27, 29, 30];
+    const container = document.getElementById('questions-container');
+
+    // Inicializar perguntas
+    questions.forEach((text, i) => {
+        const num = i + 1;
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+            <div class="question-text"><strong>${num}.</strong> ${text}</div>
+            <div class="options">
+                <input type="radio" name="q${num}" id="q${num}y" value="sim" class="radio-btn" required>
+                <label for="q${num}y" class="label-btn">Sim</label>
+                <input type="radio" name="q${num}" id="q${num}n" value="nao" class="radio-btn">
+                <label for="q${num}n" class="label-btn">Não</label>
+            </div>
+        `;
+        container.appendChild(div);
+    });
+
+    // Função de navegação
+    window.changePage = function(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        window.scrollTo(0,0);
+    };
+
+    // Evento do botão Iniciar
+    document.getElementById('btn-start').addEventListener('click', function() {
+        changePage('screen-test');
+    });
+
+    // Evento do formulário
+    document.getElementById('gds-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        let score = 0;
+
+        for(let i=1; i<=30; i++) {
+            const val = fd.get(`q${i}`);
+            if(reverseItems.includes(i)) {
+                if(val === 'nao') score++;
+            } else {
+                if(val === 'sim') score++;
+            }
+        }
+
+        // Renderizar resultado
+        document.getElementById('score-val').innerText = score + " Pontos";
+        document.getElementById('report-date').innerText = new Date().toLocaleString('pt-BR');
+        
+        const box = document.getElementById('result-box');
+        const status = document.getElementById('score-status');
+        const desc = document.getElementById('score-desc');
+
+        if(score <= 10) {
+            box.style.background = "#d4edda";
+            status.innerText = "Normalidade";
+            desc.innerText = "Sua pontuação sugere ausência de sintomas depressivos significativos.";
+        } else if(score < 23) {
+            box.style.background = "#fff3cd";
+            status.innerText = "Sintomas Leves/Moderados";
+            desc.innerText = "Sua pontuação indica a presença de sintomas de depressão.";
+        } else {
+            box.style.background = "#f8d7da";
+            status.innerText = "Sintomas Graves";
+            desc.innerText = "Sua pontuação indica sintomas severos de depressão.";
+        }
+
+        changePage('screen-result');
+    });
+});
+</script>
+
+</body>
+</html>
